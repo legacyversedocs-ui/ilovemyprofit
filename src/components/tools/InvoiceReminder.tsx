@@ -205,7 +205,16 @@ export function InvoiceReminder({
     message,
   ].join('\n');
 
+  const validateForPdf = () => {
+    if (amt <= 0 || !dueDate) {
+      showToast('Please enter an invoice amount and select a due date before downloading the PDF', 'info');
+      return false;
+    }
+    return true;
+  };
+
   const handlePdf = () => {
+    if (!validateForPdf()) return;
     const doc = buildDoc();
     const result = downloadPdf(doc, 'iLoveMyProfit-Payment-Reminder.pdf');
     setDownload(result);
@@ -214,6 +223,7 @@ export function InvoiceReminder({
   };
 
   const handleWhatsApp = async () => {
+    if (!validateForPdf()) return;
     const doc = buildDoc();
     const result = await sharePdfFile(
       doc,
